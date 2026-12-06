@@ -53,11 +53,24 @@ from dotenv import load_dotenv
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
 load_dotenv()
+def get_google_api_key():
+    load_dotenv()
+
+    api_key = os.getenv("GOOGLE_API_KEY")
+
+    if not api_key:
+        try:
+            import streamlit as st
+            api_key = st.secrets.get("GOOGLE_API_KEY")
+        except Exception:
+            pass
+
+    return api_key
 
 def create_vector_store(chunks):
     """Convert chunks into embeddings and store them in FAISS."""
 
-    api_key = os.getenv("GOOGLE_API_KEY")
+    api_key = get_google_api_key()
 
     if not api_key:
         raise ValueError("Google API key not found in .env")
@@ -128,7 +141,7 @@ def generate_answer(question, retrieved_chunks):
 
     llm = ChatGoogleGenerativeAI(
         model="gemini-3.5-flash-lite",
-        google_api_key=os.getenv("GOOGLE_API_KEY"),
+        google_api_key=get_google_api_key(),
         temperature=0.2
     )
 
